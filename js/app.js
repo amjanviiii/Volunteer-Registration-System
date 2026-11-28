@@ -1,29 +1,22 @@
-/*
-  MAIN APPLICATION MODULE
-  This file controls login, registration, role-based navigation,
-  dashboards, event actions, application workflows and reports.
-*/
 
-// Keep track of the currently signed-in user for this browser tab.
 let currentUser = null;
 let activeTab = "overview";
 
-// Small helper: find an HTML element by its ID.
+
 const byId = (id) => document.getElementById(id);
 
-// Read the latest copy of each collection from LocalStorage.
+
 const getUsers = () => Storage.get("vh_users");
 const getEvents = () => Storage.get("vh_events");
 const getRegistrations = () => Storage.get("vh_registrations");
 const getNotifications = () => Storage.get("vh_notifications");
 
-// Save a changed collection back to LocalStorage.
+
 const saveUsers = (items) => Storage.set("vh_users", items);
 const saveEvents = (items) => Storage.set("vh_events", items);
 const saveRegistrations = (items) => Storage.set("vh_registrations", items);
 const saveNotifications = (items) => Storage.set("vh_notifications", items);
 
-// Display a short message at the bottom-right of the page.
 function showToast(message) {
   const toast = byId("toast");
   toast.textContent = message;
@@ -31,13 +24,13 @@ function showToast(message) {
   setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
-// Switch between the login and registration forms.
+
 function showAuthForm(formName) {
   byId("loginPanel").classList.toggle("hidden", formName !== "login");
   byId("registerPanel").classList.toggle("hidden", formName !== "register");
 }
 
-// Add a notification record for a particular user.
+
 function addNotification(userId, message) {
   const notifications = getNotifications();
   notifications.unshift({
@@ -49,14 +42,9 @@ function addNotification(userId, message) {
   saveNotifications(notifications);
 }
 
-// ------------------------------
-// Registration and login
-// ------------------------------
 
-// Only volunteers can self-register. Admin and Coordinator accounts are
-// created by the system for this classroom demonstration.
 function registerVolunteer(event) {
-  event.preventDefault(); // Stop the browser from reloading the page.
+  event.preventDefault(); 
 
   const name = byId("regName").value.trim();
   const email = byId("regEmail").value.trim().toLowerCase();
@@ -64,7 +52,7 @@ function registerVolunteer(event) {
   const skills = byId("regSkills").value.trim();
   const password = byId("regPassword").value;
 
-  // Basic validation prevents blank or incorrectly formatted details.
+  
   if (!name || !email || !/^[0-9]{10}$/.test(phone) || password.length < 6) {
     showToast("Please check your details and try again.");
     return;
@@ -82,7 +70,7 @@ function registerVolunteer(event) {
     email,
     phone,
     skills,
-    password, // Plain text only for this local classroom prototype.
+    password, 
     role: "Volunteer"
   });
 
@@ -98,7 +86,7 @@ function loginUser(event) {
   const email = byId("loginEmail").value.trim().toLowerCase();
   const password = byId("loginPassword").value;
 
-  // Match the entered email and password with a saved user.
+  
   const user = getUsers().find(item => item.email === email && item.password === password);
 
   if (!user) {
@@ -114,7 +102,7 @@ function loginUser(event) {
   showToast("Welcome, " + user.name + "!");
 }
 
-// End the current session and return to the login screen.
+
 function logoutUser() {
   currentUser = null;
   byId("appView").classList.add("hidden");
@@ -123,11 +111,7 @@ function logoutUser() {
   showAuthForm("login");
 }
 
-// ------------------------------
-// Shared dashboard helpers
-// ------------------------------
 
-// Return navigation items allowed for the signed-in role.
 function getTabsForRole() {
   if (currentUser.role === "Admin") {
     return ["overview", "events", "applications", "users", "reports", "notifications"];
@@ -138,12 +122,12 @@ function getTabsForRole() {
   return ["overview", "events", "my applications", "notifications", "profile"];
 }
 
-// Convert internal tab names into readable labels.
+
 function readableTab(tab) {
   return tab.replace(/\b\w/g, letter => letter.toUpperCase());
 }
 
-// Draw the dashboard navigation and the selected page.
+
 function renderDashboard() {
   byId("welcomeHeading").textContent = "Hello, " + currentUser.name;
   byId("roleDescription").textContent = "Manage your volunteer activities from one place.";
@@ -154,7 +138,7 @@ function renderDashboard() {
     `<button class="tab ${activeTab === tab ? "active" : ""}" data-tab="${tab}">${readableTab(tab)}</button>`
   ).join("");
 
-  // Attach a click listener to each navigation button.
+ 
   document.querySelectorAll("[data-tab]").forEach(button => {
     button.addEventListener("click", () => {
       activeTab = button.dataset.tab;
@@ -165,7 +149,7 @@ function renderDashboard() {
   renderActivePage();
 }
 
-// Display the correct dashboard section.
+
 function renderActivePage() {
   const content = byId("dashboardContent");
   const pageFunctions = {
@@ -185,9 +169,7 @@ function renderActivePage() {
   attachPageActions();
 }
 
-// ------------------------------
-// Overview and statistics
-// ------------------------------
+
 
 function renderOverview() {
   const users = getUsers();
@@ -227,10 +209,7 @@ function renderOverview() {
     </div>`;
 }
 
-// ------------------------------
-// Event listing and CRUD
-// CRUD means Create, Read, Update and Delete.
-// ------------------------------
+
 
 function renderEvents() {
   const events = getEvents();
@@ -296,7 +275,7 @@ function drawEventCards() {
   }).join("");
 }
 
-// Add a new event or update an existing event record.
+
 function saveEvent(event) {
   event.preventDefault();
   const id = byId("eventId").value;
@@ -319,7 +298,7 @@ function saveEvent(event) {
   if (id) {
     const index = events.findIndex(item => item.id === id);
     if (index !== -1) {
-      // Preserve whether the event was already opened or closed.
+      
       eventData.status = events[index].status;
       events[index] = eventData;
     }
@@ -332,7 +311,7 @@ function saveEvent(event) {
   renderDashboard();
 }
 
-// Fill the event form with existing values before editing.
+
 function editEvent(id) {
   const event = getEvents().find(item => item.id === id);
   if (!event) return;
@@ -347,7 +326,7 @@ function editEvent(id) {
   byId("eventFormPanel").scrollIntoView({ behavior: "smooth" });
 }
 
-// Delete an event and its related applications to avoid orphan records.
+
 function deleteEvent(id) {
   if (!confirm("Delete this event and its applications?")) return;
   saveEvents(getEvents().filter(item => item.id !== id));
@@ -356,7 +335,7 @@ function deleteEvent(id) {
   renderDashboard();
 }
 
-// A volunteer can submit only one application for each event.
+
 function applyForEvent(eventId) {
   const registrations = getRegistrations();
   if (registrations.some(item => item.eventId === eventId && item.userId === currentUser.id)) {
@@ -383,9 +362,7 @@ function applyForEvent(eventId) {
   renderDashboard();
 }
 
-// ------------------------------
-// Application workflow and status
-// ------------------------------
+
 
 function renderApplications() {
   const rows = getRegistrations().map(reg => {
@@ -431,7 +408,7 @@ function updateApplicationStatus(id, newStatus) {
   renderDashboard();
 }
 
-// Volunteer-only view of their own applications.
+
 function renderMyApplications() {
   const myRows = getRegistrations().filter(item => item.userId === currentUser.id);
   return `<div class="panel"><h2>My applications</h2><p class="muted">Follow the progress of your event registrations.</p>
@@ -444,9 +421,7 @@ function renderMyApplications() {
   </div>`;
 }
 
-// ------------------------------
-// Administrator user management
-// ------------------------------
+
 
 function renderUsers() {
   return `<div class="panel"><h2>User management</h2><p class="muted">View user records and change roles for this demonstration.</p>
@@ -470,9 +445,6 @@ function changeUserRole(id, role) {
   renderDashboard();
 }
 
-// ------------------------------
-// Reports, notifications and profile
-// ------------------------------
 
 function renderReports() {
   const users = getUsers();
@@ -496,7 +468,7 @@ function renderReports() {
 }
 
 function exportReportCSV() {
-  // CSV lets the faculty open the report in spreadsheet software.
+  
   const rows = [["Volunteer", "Email", "Event", "Applied On", "Status"]];
   getRegistrations().forEach(reg => {
     const user = getUsers().find(item => item.id === reg.userId);
@@ -504,7 +476,7 @@ function exportReportCSV() {
     rows.push([user?.name || "", user?.email || "", event?.title || "", reg.appliedOn, reg.status]);
   });
 
-  // Quote each field so commas inside names or titles do not break columns.
+ 
   const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\n");
   const file = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const link = document.createElement("a");
@@ -532,31 +504,27 @@ function renderProfile() {
   </div><p class="muted">Profile editing can be added as an extension.</p></div>`;
 }
 
-// Escape user-provided text before inserting it into HTML.
-// This helps prevent HTML/script injection in displayed names and descriptions.
+
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[character]));
 }
 
-// ------------------------------
-// Connect buttons and forms
-// ------------------------------
+
 
 function attachPageActions() {
-  // First render event cards, then attach their click listeners.
-  // Rendering after attaching listeners would replace the buttons and remove those listeners.
+ 
   if (byId("eventList")) drawEventCards();
 
-  // Search and filter controls redraw only the relevant list.
+  
   byId("eventSearch")?.addEventListener("input", drawEventCards);
   byId("eventStatusFilter")?.addEventListener("change", drawEventCards);
   byId("applicationSearch")?.addEventListener("input", filterApplications);
   byId("applicationStatusFilter")?.addEventListener("change", filterApplications);
   byId("userSearch")?.addEventListener("input", filterUsers);
 
-  // Event management buttons.
+ 
   byId("addEventBtn")?.addEventListener("click", () => {
     byId("eventForm").reset();
     byId("eventId").value = "";
@@ -566,7 +534,7 @@ function attachPageActions() {
   byId("eventForm")?.addEventListener("submit", saveEvent);
   byId("cancelEventBtn")?.addEventListener("click", () => byId("eventFormPanel").classList.add("hidden"));
 
-  // Buttons inside event cards use their data-id to identify the record.
+  
   document.querySelectorAll(".apply-event").forEach(button =>
     button.addEventListener("click", () => applyForEvent(button.dataset.id)));
   document.querySelectorAll(".edit-event").forEach(button =>
@@ -574,11 +542,11 @@ function attachPageActions() {
   document.querySelectorAll(".delete-event").forEach(button =>
     button.addEventListener("click", () => deleteEvent(button.dataset.id)));
 
-  // Application review actions.
+  
   document.querySelectorAll(".update-status").forEach(button =>
     button.addEventListener("click", () => updateApplicationStatus(button.dataset.id, button.dataset.status)));
 
-  // Only an administrator sees the user role controls.
+ 
   document.querySelectorAll(".role-select").forEach(select =>
     select.addEventListener("change", () => changeUserRole(select.dataset.id, select.value)));
 
@@ -601,9 +569,7 @@ function filterUsers() {
     row.classList.toggle("hidden", !row.dataset.search.includes(search)));
 }
 
-// ------------------------------
-// Start-up: connect page-level controls
-// ------------------------------
+
 
 document.addEventListener("DOMContentLoaded", () => {
   byId("showRegister").addEventListener("click", () => showAuthForm("register"));

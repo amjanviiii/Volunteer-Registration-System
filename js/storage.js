@@ -1,12 +1,7 @@
-/*
-  STORAGE MODULE
-  This file contains all functions that read and write application data.
-  LocalStorage keeps data in this browser between page refreshes.
-  IMPORTANT: This is suitable for a classroom prototype, not real sensitive data.
-*/
+
 
 const Storage = {
-  // Convert stored JSON text back into JavaScript data.
+  
   get(key, fallback = []) {
     try {
       const savedValue = localStorage.getItem(key);
@@ -17,12 +12,12 @@ const Storage = {
     }
   },
 
-  // Convert JavaScript data into JSON text and save it in the browser.
+  
   set(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
   },
 
-  // Add starter users and events only the first time the app is opened.
+  
   seed() {
     if (!localStorage.getItem("vh_users")) {
       this.set("vh_users", [
@@ -44,11 +39,11 @@ const Storage = {
     if (!localStorage.getItem("vh_notifications")) this.set("vh_notifications", []);
   },
 
-  // Create a simple unique ID for records in this demo application.
+  
   makeId(prefix) {
     return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
 };
 
-// Prepare demo data as soon as this script loads.
+
 Storage.seed();
