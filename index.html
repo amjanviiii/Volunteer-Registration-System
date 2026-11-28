@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VolunteerHub | Volunteer Registration System</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" id="brandHome">Volunteer<span>Hub</span></a>
+    <span class="tagline">Volunteer Registration & Management System</span>
+  </header>
+
+  <main class="page">
+    <!-- Authentication area: JavaScript switches between login and registration. -->
+    <section id="authView" class="auth-layout">
+      <div class="hero-panel">
+        <p class="eyebrow">MAKE A DIFFERENCE</p>
+        <h1>Small actions.<br>Meaningful impact.</h1>
+        <p>Find volunteering opportunities, register for events and keep track of your contribution.</p>
+        <div class="hero-points">
+          <span>✓ Discover opportunities</span>
+          <span>✓ Track applications</span>
+          <span>✓ Connect with your community</span>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div id="loginPanel">
+          <p class="eyebrow">WELCOME BACK</p>
+          <h2>Sign in to your account</h2>
+          <p class="muted">Use your registered email and password.</p>
+          <form id="loginForm">
+            <label for="loginEmail">Email address</label>
+            <input id="loginEmail" type="email" placeholder="you@example.com" required>
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" placeholder="Enter password" required>
+            <button class="btn primary full" type="submit">Login</button>
+          </form>
+          <p class="switch-text">New here? <button class="text-button" id="showRegister">Create an account</button></p>
+        </div>
+
+        <div id="registerPanel" class="hidden">
+          <p class="eyebrow">JOIN THE COMMUNITY</p>
+          <h2>Create volunteer account</h2>
+          <p class="muted">Registration creates a Volunteer account.</p>
+          <form id="registerForm">
+            <label for="regName">Full name</label>
+            <input id="regName" type="text" maxlength="60" placeholder="Your full name" required>
+            <label for="regEmail">Email address</label>
+            <input id="regEmail" type="email" placeholder="you@example.com" required>
+            <label for="regPhone">Phone number</label>
+            <input id="regPhone" type="tel" pattern="[0-9]{10}" placeholder="10-digit phone number" required>
+            <label for="regSkills">Skills / interests</label>
+            <input id="regSkills" type="text" maxlength="120" placeholder="Teaching, organizing, design...">
+            <label for="regPassword">Password</label>
+            <input id="regPassword" type="password" minlength="6" placeholder="At least 6 characters" required>
+            <button class="btn primary full" type="submit">Create account</button>
+          </form>
+          <p class="switch-text">Already registered? <button class="text-button" id="showLogin">Login</button></p>
+        </div>
+        <div class="demo-box">
+          <strong>Demo accounts</strong>
+          <span>Admin: admin@demo.com / Admin123</span>
+          <span>Coordinator: coordinator@demo.com / Coord123</span>
+          <span>Volunteer: volunteer@demo.com / Vol12345</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- The dashboard is built dynamically after a successful login. -->
+    <section id="appView" class="hidden">
+      <div class="dashboard-header">
+        <div>
+          <p class="eyebrow">YOUR WORKSPACE</p>
+          <h1 id="welcomeHeading">Dashboard</h1>
+          <p class="muted" id="roleDescription"></p>
+        </div>
+        <div class="header-actions">
+          <span class="role-chip" id="roleChip"></span>
+          <button class="btn outline" id="logoutBtn">Log out</button>
+        </div>
+      </div>
+
+      <nav class="tabs" id="navTabs" aria-label="Dashboard sections"></nav>
+      <div id="dashboardContent"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer>VolunteerHub · Academic project prototype · Built with HTML, CSS and JavaScript</footer>
+
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
